@@ -264,6 +264,28 @@ select{padding:10px 10px;border:1px solid var(--line);border-radius:10px;backgro
 .afields{display:flex;flex-direction:column;gap:6px;margin-top:14px}
 @media (max-width:420px){.acov{width:104px;height:104px}}
 .aload{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:30vh;gap:10px;color:var(--soft)}
+
+/* Da scoprire (album suggeriti dall'app del PC) e Spotify */
+.dsec h2 .dn{font-size:12px;font-weight:600;color:var(--soft);margin-left:4px}
+.dscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dscroll::-webkit-scrollbar{display:none}
+.dcard{position:relative;flex:0 0 152px;scroll-snap-align:start;display:flex;flex-direction:column;min-width:0}
+.dcv{position:relative;display:block;width:152px;height:152px;border-radius:10px;overflow:hidden;background:var(--line);box-shadow:var(--shadow)}
+.dcv img{width:100%;height:100%;object-fit:cover;display:block}
+.dcvi{display:grid;place-items:center;width:100%;height:100%;font-size:46px;font-weight:600;color:var(--soft)}
+.dpl{position:absolute;right:7px;bottom:7px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1db954;color:#0b0b0b;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.dpl svg{width:18px;height:18px}
+.dnew{position:absolute;top:7px;left:7px;z-index:1;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:var(--accent);color:var(--accent-ink)}
+.dcard b{margin-top:8px;font-size:14px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dcard .da{font-size:12.5px;color:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dcard p{margin:5px 0 0;font-size:12.5px;line-height:1.4;color:var(--soft);font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dbtn{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:auto;padding-top:8px}
+.dbtn .btn{padding:6px 10px;font-size:13px;border-radius:8px}
+.dtag{font-size:12px;font-weight:600;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink)}
+.dsec .msg{margin-top:4px;min-height:0}
+.dnote{font-size:12.5px;margin-top:6px}
+.wsp{flex:none;width:34px;height:34px;display:grid;place-items:center;color:#1db954;border-radius:8px}
+.wsp svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -480,7 +502,16 @@ function idbWrite(put, del) { return new Promise(function (res) { if (!idb) retu
 function idbClear() { return new Promise(function (res) { if (!idb) return res(); try { var tx = idb.transaction('discs', 'readwrite'); tx.objectStore('discs').clear(); tx.oncomplete = tx.onerror = function () { res(); }; } catch (e) { res(); } }); }
 
 // ---------- dati ----------
-var D = { discs: [], cache: {}, members: [], wishlist: [], events: [], history: null, histU: 0, loadedAt: 0 };
+var D = { discs: [], cache: {}, members: [], wishlist: [], events: [], discoverBy: {}, history: null, histU: 0, loadedAt: 0 };
+// album «Da scoprire» per profilo (li cerca Claude sull'app del PC); i vecchi profili avevano un'unica lista del profilo principale
+function readDiscover(p) {
+  var by = (p && p.discoverBy && typeof p.discoverBy === 'object' && !Array.isArray(p.discoverBy)) ? p.discoverBy : {};
+  if (p && p.discover && Array.isArray(p.discover.items) && Array.isArray(p.members) && p.members[0] && !by[p.members[0].id]) by[p.members[0].id] = p.discover;
+  return by;
+}
+var SPOT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.3.9Zm1.2-2.8a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.4-1.5c3.7-1.1 8.4-.6 11.4 1.3.4.2.5.7.2 1.1Zm.1-2.9C14.7 8.8 9.4 8.6 6.3 9.5a.9.9 0 1 1-.5-1.8c3.5-1.1 9.4-.9 13 1.3a.9.9 0 1 1-.9 1.7Z"/></svg>';
+function spUrl(sp, artist, title) { return (sp && /^https:\/\/open\.spotify\.com\//.test(sp.url || '')) ? sp.url : 'https://open.spotify.com/search/' + encodeURIComponent((artist ? artist + ' ' : '') + (title || '')); }
+function nk(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
 var V = { cview: (lsGet('plume.cview') === 'artists' ? 'artists' : 'discs'), aids: [], curArtist: '', fromArtist: '', tab: 'coll', owner: 'all', media: 'all', q: '', min: 0, sort: 'artist', pOwner: 'all', wAdd: false, wDel: '', wMsg: null, wBusy: false, eAdd: false, eEdit: '', eDel: '', eMsg: null, eBusy: false };
 
 function ownerOf(r) { var m = D.members; if (!m.length) return ''; if (r.owner && m.some(function (x) { return x.id === r.owner; })) return r.owner; return m[0].id; }
@@ -560,6 +591,7 @@ async function loadAll(manual) {
       try { p = JSON.parse(pf.d || '{}'); } catch (e) {}
       D.members = Array.isArray(p.members) ? p.members : []; D.wishlist = Array.isArray(p.wishlist) ? p.wishlist : [];
       D.events = Array.isArray(p.events) ? p.events.filter(function (e) { return e && e.id && e.name; }) : [];
+      D.discoverBy = readDiscover(p);
       if (D.histU !== pf.u) { D.history = null; D.histU = pf.u; D.nh = pf.nh || 0; }
     }
     D.loadedAt = Date.now();
@@ -803,6 +835,48 @@ function when(ts) {
   var o = { day: 'numeric', month: 'short' }; if (d.getFullYear() !== now.getFullYear()) o.year = 'numeric';
   return d.toLocaleDateString('it-IT', o);
 }
+// «Da scoprire»: gli album suggeriti da Claude sull'app del PC, con ascolto su Spotify, aggiunta alla wishlist e «non mi interessa»
+function discoverSec(sel, w) {
+  var d = D.discoverBy[sel], items = d && Array.isArray(d.items) ? d.items : [];
+  if (!items.length) return '<div class="sec"><h2>Da scoprire</h2><div class="hint">Nessun album suggerito. Li trovi con \u00abTrova album da scoprire\u00bb nel Profilo dell\'app Plume sul PC: compaiono qui alla sincronizzazione successiva.</div></div>';
+  var newest = Math.max.apply(null, items.map(function (x) { return x.at || 0; })), multi = items.some(function (x) { return (x.at || 0) !== newest; });
+  var inW = function (x) { return w.some(function (y) { return nk(y.artist) === nk(x.artist) && nk(y.title) === nk(x.album); }); };
+  return '<div class="sec dsec"><h2>Da scoprire <span class="dn">' + items.length + '</span></h2><div class="dscroll">' + items.map(function (x, i) {
+    var sp = x.sp || null, key = esc(nk(x.artist) + '|' + nk(x.album)), busy = V.dBusy === key;
+    return '<div class="dcard">' + (multi && (x.at || 0) === newest ? '<span class="dnew">Nuovo</span>' : '') +
+      '<a class="dcv" href="' + esc(spUrl(sp, x.artist, x.album)) + '" target="_blank" rel="noopener" aria-label="Ascolta ' + esc(x.album) + ' su Spotify">' + (sp && sp.image ? '<img src="' + esc(sp.image) + '" alt="" loading="lazy">' : '<span class="dcvi">' + esc(String(x.album || '?').charAt(0)) + '</span>') + '<span class="dpl">' + SPOT + '</span></a>' +
+      '<b>' + esc(x.album) + '</b><span class="da">' + esc(x.artist) + (x.year ? ' · ' + esc(x.year) : '') + '</span>' + (x.why ? '<p>' + esc(x.why) + '</p>' : '') +
+      '<div class="dbtn">' + (inW(x) ? '<span class="dtag">In wishlist</span>' : '<button type="button" class="btn dw" data-dk="' + key + '"' + (busy ? ' disabled' : '') + '>+ Wishlist</button>') +
+      '<button type="button" class="wx dx" data-dk="' + key + '" aria-label="Non mi interessa"' + (busy ? ' disabled' : '') + '>✕</button></div></div>';
+  }).join('') + '</div><div class="msg ' + (V.dMsg ? V.dMsg.c : 'ok') + '">' + (V.dMsg ? esc(V.dMsg.t) : '') + '</div>' +
+  '<div class="hint dnote">Suggeriti da Claude sull\'app del PC. Tocca la copertina per ascoltare l\'album su Spotify.</div></div>';
+}
+// + Wishlist e ✕ scrivono nel profilo del cloud (come la wishlist); il PC li riceve alla sincronizzazione
+function discoverAct(sel, key, act) {
+  V.dBusy = key; V.dMsg = null; renderProf();
+  writeProfile(function (p) {
+    var by = readDiscover(p); p.discoverBy = by; delete p.discover;
+    var d = by[sel]; if (!d || !Array.isArray(d.items)) return 'skip';
+    var i = d.items.findIndex(function (x) { return nk(x.artist) + '|' + nk(x.album) === key; }); if (i < 0) return 'skip';
+    var x = d.items[i];
+    if (act === 'wish') {
+      if (!Array.isArray(p.wishlist)) p.wishlist = [];
+      if (p.wishlist.some(function (y) { return nk(y.artist) === nk(x.artist) && nk(y.title) === nk(x.album); })) return 'skip';
+      var it = { id: 'w' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), artist: x.artist, title: x.album, member: sel, at: Date.now() };
+      if (x.sp) it.sp = x.sp;
+      p.wishlist.unshift(it);
+    } else {
+      d.dismissed = (Array.isArray(d.dismissed) ? d.dismissed : []).concat(x.artist + ' \u2013 ' + x.album).slice(-200);
+      d.items.splice(i, 1);
+    }
+  }).then(function (r) {
+    D.wishlist = r.p.wishlist || D.wishlist; D.discoverBy = readDiscover(r.p); if (!r.skipped) D.histU = r.u;
+    V.dMsg = { c: 'ok', t: act === 'wish' ? 'Aggiunto alla wishlist.' : 'Non ti verr\u00e0 pi\u00f9 proposto.' };
+  }, function (e) {
+    if (e.code === 'relogin') { toLogin(ERR.relogin); return; }
+    V.dMsg = { c: 'bad', t: ERR[e.code] || ERR.api_error };
+  }).then(function () { V.dBusy = ''; if (V.tab === 'prof') renderProf(); });
+}
 function renderProf() {
   var sel = V.pOwner; if (sel !== 'all' && !D.members.some(function (m) { return m.id === sel; })) sel = V.pOwner = 'all';
   memberStrip($('p-mem'), sel);
@@ -820,9 +894,11 @@ function renderProf() {
   if (sel === 'all') h += '<div id="hist"><div class="sec"><div class="hint">Carico gli ascolti…</div></div></div>';
   else {
     var w = wishOf(sel);
+    h += discoverSec(sel, w);
     h += '<div class="sec"><h2>Wishlist</h2>' + (w.length ? w.map(function (x) {
       var del = V.wDel === x.id;
-      return '<div class="h"><div class="ht"><b>' + esc(x.artist || 'Sconosciuto') + '</b><span>' + esc(x.title || '—') + '</span></div>' +
+      return '<div class="h"><div class="th">' + (x.sp && x.sp.image ? '<img src="' + esc(x.sp.image) + '" alt="" loading="lazy">' : '') + '</div><div class="ht"><b>' + esc(x.artist || 'Sconosciuto') + '</b><span>' + esc(x.title || '—') + (x.sp && x.sp.year ? ' · ' + esc(x.sp.year) : '') + '</span></div>' +
+        '<a class="wsp" href="' + esc(spUrl(x.sp, x.artist, x.title)) + '" target="_blank" rel="noopener" aria-label="Ascolta su Spotify">' + SPOT + '</a>' +
         '<button type="button" class="wb" data-wid="' + esc(x.id) + '" aria-label="Comprato: aggiungi alla collezione">Comprato</button>' +
         '<button type="button" class="wx' + (del ? ' sure' : '') + '" data-wid="' + esc(x.id) + '" aria-label="' + (del ? 'Conferma rimozione' : 'Rimuovi dalla wishlist') + '">' + (del ? 'Rimuovi?' : '✕') + '</button></div>';
     }).join('') : '<div class="hint">Nessun disco nella wishlist.</div>') +
@@ -878,7 +954,7 @@ $('lform').addEventListener('submit', async function (ev) {
 document.addEventListener('click', function (ev) {
   var t = ev.target;
   var tab = t.closest('.tab'); if (tab) return show(tab.dataset.tab);
-  var mb = t.closest('.m'); if (mb) { V.wMsg = null; V.wDel = ''; V.eMsg = null; V.eDel = ''; V.eAdd = false; V.eEdit = ''; if (V.tab === 'coll') V.owner = mb.dataset.m; else V.pOwner = mb.dataset.m; return renderAll(); }
+  var mb = t.closest('.m'); if (mb) { V.dMsg = null; V.wMsg = null; V.wDel = ''; V.eMsg = null; V.eDel = ''; V.eAdd = false; V.eEdit = ''; if (V.tab === 'coll') V.owner = mb.dataset.m; else V.pOwner = mb.dataset.m; return renderAll(); }
   var md = t.closest('[data-md]'); if (md) { V.media = md.dataset.md; return renderColl(); }
   var card = t.closest('.card'); if (card) { V.fromArtist = ''; return openDisc(card.dataset.id); }
   var cvb = t.closest('[data-cv]'); if (cvb) { V.cview = cvb.dataset.cv; lsSet('plume.cview', V.cview === 'artists' ? 'artists' : ''); window.scrollTo(0, 0); return renderColl(); }
@@ -910,6 +986,8 @@ document.addEventListener('click', function (ev) {
   if (V.wDel && !t.closest('.wx')) { V.wDel = ''; if (V.tab === 'prof') renderProf(); }
   if (t.closest('#wadd')) { V.wAdd = !V.wAdd; V.wMsg = null; renderProf(); if (V.wAdd) { var fa = $('wa'); if (fa) fa.focus(); } return; }
   var wbb = t.closest('.wb'); if (wbb) return openBuy(wbb.dataset.wid);
+  var dwb = t.closest('.dw'); if (dwb && !dwb.disabled) return discoverAct(V.pOwner, dwb.dataset.dk, 'wish');
+  var dxb = t.closest('.dx'); if (dxb && !dxb.disabled) return discoverAct(V.pOwner, dxb.dataset.dk, 'no');
   var wxb = t.closest('.wx');
   if (wxb) {
     var wid = wxb.dataset.wid;
