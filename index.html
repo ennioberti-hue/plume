@@ -568,8 +568,7 @@ function shareEvent(id) {
   var e = D.events.filter(function (x) { return x.id === id; })[0]; if (!e) return;
   var L = [e.name];
   if (e.date) L.push('Quando: ' + new Date(e.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + (e.time ? ', ore ' + e.time : ''));
-  if (e.place) L.push('Dove: ' + e.place + '\nhttps://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place));
-  if (e.date) L.push('Aggiungilo al calendario: ' + calUrl(Object.assign({}, e, { note: '' })));
+  if (e.place) L.push('Dove: ' + e.place);
   var text = L.join('\n\n');
   var say = function (c, t) { V.eMsg = { c: c, t: t }; var m = $('emsg'); if (m) { m.className = 'msg ' + c; m.textContent = t; } };
   // con la foto dell'artista (se c'e e se il telefono permette di condividere immagini): parte la foto con il testo come didascalia
