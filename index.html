@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#FBF9F4;--card:#FFFDF9;--ink:#2a2622;--soft:#6b635a;--line:#d8d1c4;--accent:#8C4A3D;--accent-ink:#fff;--gold:#B07A1E;--ok:#2E6B63;--bad:#a23a2f;--shadow:0 1px 2px rgba(42,38,34,.08),0 4px 14px rgba(42,38,34,.06);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1c19;--card:#2a2622;--ink:#ece6dc;--soft:#a79d90;--line:#3d3832;--accent:#d08a78;--accent-ink:#1f1c19;--gold:#e0b25a;--ok:#6fb7aa;--bad:#e08a7e;--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);color-scheme:dark}}
@@ -24,7 +24,7 @@ body{font:15px/1.5 'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif;pad
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--accent)}
-h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;margin:0}
+h1,h2,h3{font-family:'Work Sans',system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 
 /* accesso */
@@ -44,7 +44,7 @@ h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;margin:0}
 /* barra */
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0)}
 .hb{position:relative;display:flex;align-items:center;gap:12px;height:54px}
-.logo{font:600 24px 'Fraunces',Georgia,serif}
+.logo{font:700 24px 'Work Sans',system-ui,sans-serif;letter-spacing:-.02em}
 .cur{margin-right:auto;color:var(--soft);font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cur::before{content:"·";margin-right:10px;color:var(--line)}
 #menu{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:210px;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow),0 12px 32px rgba(0,0,0,.18);padding:6px}
@@ -103,7 +103,7 @@ select{padding:10px 10px;border:1px solid var(--line);border-radius:10px;backgro
 .aph,.aphb{border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--line);box-shadow:var(--shadow);flex:none}
 .aph{width:min(120px,100%);aspect-ratio:1}
 .aph img,.aphb img{width:100%;height:100%;object-fit:cover;display:block}
-.aph.ini,.aphb.ini{color:rgba(255,255,255,.92);font-family:Georgia,serif;font-weight:600}
+.aph.ini,.aphb.ini{color:rgba(255,255,255,.92);font-family:'Work Sans',system-ui,sans-serif;font-weight:600}
 .aph.ini{font-size:40px}
 .acard .an{font-weight:600;font-size:14.5px;line-height:1.25;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acard .ac{color:var(--soft);font-size:12.5px}
@@ -170,7 +170,7 @@ select{padding:10px 10px;border:1px solid var(--line);border-radius:10px;backgro
 .ph h2{font-size:24px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .num{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
-.num b{font:600 26px 'Fraunces',Georgia,serif}
+.num b{font:600 26px 'Work Sans',system-ui,sans-serif;letter-spacing:-.02em}
 .num span{color:var(--soft);font-size:12.5px}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .sec h2{font-size:17px;margin-bottom:10px}
@@ -223,7 +223,7 @@ select{padding:10px 10px;border:1px solid var(--line);border-radius:10px;backgro
 .hint.small{font-size:12.5px;margin-top:-2px}
 .hint.small:empty{display:none}
 .evbtn{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
-.ee svg{width:17px;height:17px;display:block}
+.ee svg,.es svg{width:17px;height:17px;display:block}
 .ev.evform{display:block}
 .ev.evform .wform{margin-top:0}
 .evedh{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
@@ -554,6 +554,20 @@ function evForm(e) {
     '<div class="evchk"><label class="chk"><input type="checkbox" id="ei"' + (!e || e.interested ? ' checked' : '') + '><span>Mi interessa</span></label><label class="chk go"><input type="checkbox" id="eg"' + (e && e.going ? ' checked' : '') + '><span>Parteciperò (ho il biglietto)</span></label>' +
     '<label class="chk cal off" id="ecw"><input type="checkbox" id="ec" disabled><span>Aggiungi a Google Calendar</span></label></div><div class="hint small" id="ech">Per aggiungerlo al calendario indica la data.</div>' +
     '<div class="row">' + (e ? '<button class="btn" id="ecancel" type="button">Annulla</button>' : '') + '<button class="btn primary" id="ego" type="submit"' + (V.eBusy ? ' disabled' : '') + '>' + (e ? 'Salva modifiche' : 'Aggiungi evento') + '</button></div></form>';
+}
+var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+// condivide un evento con il menu di condivisione del telefono (WhatsApp, Telegram, email...); le note personali restano private
+function shareEvent(id) {
+  var e = D.events.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+  var L = [e.name];
+  if (e.date) L.push('Quando: ' + new Date(e.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + (e.time ? ', ore ' + e.time : ''));
+  if (e.place) L.push('Dove: ' + e.place + '\nhttps://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place));
+  if (e.date) L.push('Aggiungilo al calendario: ' + calUrl(Object.assign({}, e, { note: '' })));
+  var text = L.join('\n\n');
+  var say = function (c, t) { V.eMsg = { c: c, t: t }; var m = $('emsg'); if (m) { m.className = 'msg ' + c; m.textContent = t; } };
+  if (navigator.share) { navigator.share({ title: e.name, text: text }).catch(function (err) { if (err && err.name !== 'AbortError') say('bad', 'Condivisione non riuscita.'); }); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { say('ok', 'Testo dell\'evento copiato: incollalo dove vuoi.'); }, function () { say('bad', 'Condivisione non disponibile su questo telefono.'); });
+  else say('bad', 'Condivisione non disponibile su questo telefono.');
 }
 var EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 var CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13.5v4M10 15.5h4"/></svg>';
@@ -918,7 +932,7 @@ function renderProf() {
           '<div class="evchk"><label class="chk"><input type="checkbox" data-eid="' + esc(e.id) + '" data-ek="interested"' + (e.interested ? ' checked' : '') + (V.eBusy ? ' disabled' : '') + '><span>Mi interessa</span></label>' +
           '<label class="chk go"><input type="checkbox" data-eid="' + esc(e.id) + '" data-ek="going"' + (e.going ? ' checked' : '') + (V.eBusy ? ' disabled' : '') + '><span>Parteciperò</span></label></div>' +
           (e.date ? '<a class="evcal" href="' + esc(calUrl(e)) + '" target="_blank" rel="noopener">' + CAL + 'Aggiungi a Google Calendar</a>' : '') + '</div>' +
-        '<div class="evbtn">' + (del ? '' : '<button type="button" class="wx ee" data-eid="' + esc(e.id) + '" aria-label="Modifica evento">' + EDIT + '</button>') +
+        '<div class="evbtn">' + (del ? '' : '<button type="button" class="wx es" data-eid="' + esc(e.id) + '" aria-label="Condividi evento">' + SHARE + '</button><button type="button" class="wx ee" data-eid="' + esc(e.id) + '" aria-label="Modifica evento">' + EDIT + '</button>') +
         '<button type="button" class="wx ex' + (del ? ' sure' : '') + '" data-eid="' + esc(e.id) + '" aria-label="' + (del ? 'Conferma rimozione' : 'Rimuovi evento') + '">' + (del ? 'Rimuovi?' : '✕') + '</button></div></div>';
     }).join('') : '<div class="hint">Nessun evento. Aggiungi i concerti e i festival a cui ti piacerebbe andare.</div>') +
       (V.eEdit ? '' : '<div class="row"><button class="btn' + (V.eAdd ? '' : ' primary') + '" id="eadd" type="button">' + (V.eAdd ? 'Chiudi' : '+ Aggiungi evento') + '</button></div>') +
@@ -973,6 +987,7 @@ document.addEventListener('click', function (ev) {
   if (t.closest('#hmore')) { histShown += 30; return histView(); }
   if (V.eDel && !t.closest('.ex')) { V.eDel = ''; if (V.tab === 'prof') renderProf(); }
   if (t.closest('#eadd')) { V.eAdd = !V.eAdd; V.eEdit = ''; V.eMsg = null; renderProf(); if (V.eAdd) { var fe = $('en'); if (fe) fe.focus(); calFormState(); } return; }
+  var esb = t.closest('.es'); if (esb) return shareEvent(esb.dataset.eid);
   var eeb = t.closest('.ee');
   if (eeb) { V.eEdit = eeb.dataset.eid; V.eAdd = false; V.eDel = ''; V.eMsg = null; renderProf(); var fm = $('eform'); if (fm) { fm.scrollIntoView({ block: 'start', behavior: 'smooth' }); calFormState(); } return; }
   if (t.closest('#ecancel')) { V.eEdit = ''; V.eMsg = null; renderProf(); return; }
