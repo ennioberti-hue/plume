@@ -227,6 +227,8 @@ select{padding:10px 10px;border:1px solid var(--line);border-radius:10px;backgro
 .ev.evform{display:block}
 .ev.evform .wform{margin-top:0}
 .evedh{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.evtl{color:inherit;text-decoration:none;display:block;min-width:0}
+.evtl b{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent);text-underline-offset:3px}
 .evcal{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none;align-self:flex-start;min-height:32px}
 .evcal svg{width:16px;height:16px;flex:none}
 .wform .chk input{width:20px;height:20px;padding:0;border:2px solid var(--line);border-radius:5px;margin:0;font-size:inherit}
@@ -557,6 +559,7 @@ function evForm(e) {
     '<div class="dt"><div><label class="alab" for="ed">Data (facoltativa)</label><input id="ed" type="date" aria-label="Data" value="' + v('date') + '"></div>' +
     '<div><label class="alab" for="eti">Orario (facoltativo)</label><input id="eti" type="time" aria-label="Orario" value="' + v('time') + '"></div></div>' +
     '<input id="ep" type="text" maxlength="140" placeholder="Luogo (es. Arena di Verona)" aria-label="Luogo" autocapitalize="words" value="' + v('place') + '">' +
+    '<input id="elk" type="url" inputmode="url" maxlength="600" placeholder="Link all\'evento (facoltativo)" aria-label="Link all\'evento" autocapitalize="off" spellcheck="false" value="' + v('link') + '">' +
     '<textarea id="eno" maxlength="600" rows="3" placeholder="Note (es. biglietto 65 €, apertura cancelli 18:30)" aria-label="Note">' + v('note') + '</textarea>' +
     '<div class="evchk"><label class="chk"><input type="checkbox" id="ei"' + (!e || e.interested ? ' checked' : '') + '><span>Mi interessa</span></label><label class="chk go"><input type="checkbox" id="eg"' + (e && e.going ? ' checked' : '') + '><span>Parteciperò (ho il biglietto)</span></label>' +
     '<label class="chk cal off" id="ecw"><input type="checkbox" id="ec" disabled><span>Aggiungi a Google Calendar</span></label></div><div class="hint small" id="ech">Per aggiungerlo al calendario indica la data.</div>' +
@@ -569,6 +572,7 @@ function shareEvent(id) {
   var L = [e.name];
   if (e.date) L.push('Quando: ' + new Date(e.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + (e.time ? ', ore ' + e.time : ''));
   if (e.place) L.push('Dove: ' + e.place);
+  if (e.link) L.push('Link all\'evento: ' + e.link);
   var text = L.join('\n\n');
   var say = function (c, t) { V.eMsg = { c: c, t: t }; var m = $('emsg'); if (m) { m.className = 'msg ' + c; m.textContent = t; } };
   // con la foto dell'artista (se c'e e se il telefono permette di condividere immagini): parte la foto con il testo come didascalia
@@ -589,6 +593,7 @@ function shareEvent(id) {
 }
 var EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 var CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13.5v4M10 15.5h4"/></svg>';
+function normLink(v) { v = String(v || '').trim(); if (!v) return ''; if (!/^https?:\/\//i.test(v)) { if (/^[a-z][a-z0-9+.-]*:/i.test(v) && !/^[^:]+:\d/.test(v)) return null; v = 'https://' + v; } try { var u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.indexOf('.') > 0 ? u.href : null; } catch (e) { return null; } }
 var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 function mediaOf(r) { return Array.isArray(r.media) ? r.media : (r.media ? [r.media] : ['cd']); }
 function setStatus(t) { $('status').textContent = t || ''; }
@@ -958,7 +963,7 @@ function renderProf() {
       return '<div class="ev' + (past ? ' past' : '') + (e.going ? ' going' : '') + '">' +
         '<div class="evl">' + (ar ? '<button type="button" class="evph" data-evartist="' + esc(ar.name) + '" aria-label="Apri la scheda di ' + esc(ar.name) + '"><img src="' + ar.photo + '" alt=""></button>' : '') +
         '<div class="evd">' + (d ? '<b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '')) + '</span>' : '<span class="nd">data?</span>') + '</div></div>' +
-        '<div class="evt"><b>' + esc(e.name) + '</b>' + (full ? '<span>' + esc(full) + '</span>' : '') +
+        '<div class="evt">' + (e.link && /^https?:\/\//i.test(e.link) ? '<a class="evtl" href="' + esc(e.link) + '" target="_blank" rel="noopener"><b>' + esc(e.name) + '</b></a>' : '<b>' + esc(e.name) + '</b>') + (full ? '<span>' + esc(full) + '</span>' : '') +
           (e.place ? '<a class="evmap" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place) + '" target="_blank" rel="noopener">' + PIN + esc(e.place) + '</a>' : '') +
           (e.note ? '<span class="evnote">' + esc(e.note) + '</span>' : '') +
           '<div class="evchk"><label class="chk"><input type="checkbox" data-eid="' + esc(e.id) + '" data-ek="interested"' + (e.interested ? ' checked' : '') + (V.eBusy ? ' disabled' : '') + '><span>Mi interessa</span></label>' +
@@ -1087,7 +1092,9 @@ document.addEventListener('submit', function (ev) {
   ev.preventDefault(); if (V.eBusy) return;
   var name = $('en').value.trim();
   if (!name) { var m0 = $('emsg'); m0.className = 'msg bad'; m0.textContent = 'Scrivi il nome dell\'evento.'; $('en').focus(); return; }
-  var fields = { name: name, date: $('ed').value || '', time: $('ed').value ? ($('eti').value || '') : '', place: $('ep').value.trim(), note: $('eno').value.replace(/\r\n/g, '\n').trim(), interested: $('ei').checked, going: $('eg').checked };
+  var link = normLink($('elk').value);
+  if (link === null) { var m1 = $('emsg'); m1.className = 'msg bad'; m1.textContent = 'Il link all\'evento non sembra un indirizzo web: controllalo.'; $('elk').focus(); return; }
+  var fields = { name: name, date: $('ed').value || '', time: $('ed').value ? ($('eti').value || '') : '', place: $('ep').value.trim(), note: $('eno').value.replace(/\r\n/g, '\n').trim(), link: link, interested: $('ei').checked, going: $('eg').checked };
   var editId = ev.target.dataset.eid || '';
   // il calendario si apre subito, nel tocco sul pulsante (altrimenti il telefono blocca la finestra)
   if ($('ec').checked && fields.date) { try { window.open(calUrl(fields), '_blank'); } catch (e) {} }
