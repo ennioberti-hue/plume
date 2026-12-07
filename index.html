@@ -286,6 +286,13 @@ select{padding:10px 10px;border:1px solid var(--line);border-radius:10px;backgro
 .dnote{font-size:12.5px;margin-top:6px}
 .wsp{flex:none;width:34px;height:34px;display:grid;place-items:center;color:#1db954;border-radius:8px}
 .wsp svg{width:20px;height:20px}
+
+/* eventi: foto dell'artista dalla scheda della collezione */
+.evl{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}   /* sul telefono la foto sta sopra la data: il testo resta largo */
+.evph{flex:none;width:50px;height:50px;border-radius:50%;overflow:hidden;padding:0;border:0;background:var(--line);display:block}
+.evph img{width:100%;height:100%;object-fit:cover;display:block}
+.evph.none{display:grid;place-items:center;background:none;border:1px dashed var(--line);color:var(--soft)}
+.evph.none svg{width:19px;height:19px}
 </style>
 </head>
 <body>
@@ -565,7 +572,19 @@ function shareEvent(id) {
   if (e.date) L.push('Aggiungilo al calendario: ' + calUrl(Object.assign({}, e, { note: '' })));
   var text = L.join('\n\n');
   var say = function (c, t) { V.eMsg = { c: c, t: t }; var m = $('emsg'); if (m) { m.className = 'msg ' + c; m.textContent = t; } };
-  if (navigator.share) { navigator.share({ title: e.name, text: text }).catch(function (err) { if (err && err.name !== 'AbortError') say('bad', 'Condivisione non riuscita.'); }); return; }
+  // con la foto dell'artista (se c'e e se il telefono permette di condividere immagini): parte la foto con il testo come didascalia
+  var data = { title: e.name, text: text }, ar = evArtistOf(e, evArtists());
+  if (ar && navigator.canShare) {
+    try {
+      var mm = /^data:(image\/[a-z+]+);base64,(.*)$/.exec(ar.photo || '');
+      if (mm) {
+        var bin = atob(mm[2]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        var file = new File([u8], nk(ar.name).replace(/ /g, '-') + '.' + (mm[1] === 'image/jpeg' ? 'jpg' : mm[1].split('/')[1]), { type: mm[1] });
+        if (navigator.canShare({ files: [file] })) data.files = [file];
+      }
+    } catch (err) {}
+  }
+  if (navigator.share) { navigator.share(data).catch(function (err) { if (err && err.name !== 'AbortError') say('bad', 'Condivisione non riuscita.'); }); return; }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { say('ok', 'Testo dell\'evento copiato: incollalo dove vuoi.'); }, function () { say('bad', 'Condivisione non disponibile su questo telefono.'); });
   else say('bad', 'Condivisione non disponibile su questo telefono.');
 }
@@ -891,6 +910,18 @@ function discoverAct(sel, key, act) {
     V.dMsg = { c: 'bad', t: ERR[e.code] || ERR.api_error };
   }).then(function () { V.dBusy = ''; if (V.tab === 'prof') renderProf(); });
 }
+// foto dell'artista negli eventi: quella salvata nella sua scheda della collezione (il nome dell'artista compare nel nome dell'evento)
+var NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+function evArtists() {
+  var by = {}, out = [];
+  D.discs.forEach(function (r) { if (!r.artistPhoto || !r.artist) return; var k = nk(r.artist); if (k && !by[k]) { by[k] = 1; out.push({ k: k, name: r.artist, photo: r.artistPhoto }); } });
+  return out;
+}
+function evArtistOf(e, arts) {
+  var n = ' ' + nk(e.name) + ' ', best = null;
+  arts.forEach(function (a) { if (n.indexOf(' ' + a.k + ' ') > -1 && (!best || a.k.length > best.k.length)) best = a; });
+  return best;
+}
 function renderProf() {
   var sel = V.pOwner; if (sel !== 'all' && !D.members.some(function (m) { return m.id === sel; })) sel = V.pOwner = 'all';
   memberStrip($('p-mem'), sel);
@@ -919,13 +950,15 @@ function renderProf() {
       '<div class="row">' + (w.length ? '<button class="btn" id="wcopy">Copia lista</button>' : '') + '<button class="btn' + (V.wAdd ? '' : ' primary') + '" id="wadd" type="button">' + (V.wAdd ? 'Chiudi' : '+ Aggiungi disco') + '</button></div>' +
       (V.wAdd ? '<form id="wform" class="wform" autocomplete="off"><input id="wa" type="text" maxlength="120" placeholder="Artista" aria-label="Artista" autocapitalize="words" spellcheck="false"><input id="wt" type="text" maxlength="160" placeholder="Titolo del disco" aria-label="Titolo del disco" autocapitalize="words" spellcheck="false"><div class="row"><button class="btn primary" id="wgo" type="submit"' + (V.wBusy ? ' disabled' : '') + '>Aggiungi alla wishlist</button></div></form>' : '') +
       '<div class="msg ' + (V.wMsg ? V.wMsg.c : 'ok') + '" id="wmsg">' + (V.wMsg ? esc(V.wMsg.t) : '') + '</div></div>';
-    var evs = eventsOf(sel), today = new Date().toISOString().slice(0, 10);
+    var evs = eventsOf(sel), today = new Date().toISOString().slice(0, 10), arts = evs.length ? evArtists() : [];
     h += '<div class="sec"><h2>Eventi e concerti</h2>' + (evs.length ? evs.map(function (e) {
       var d = e.date ? new Date(e.date + 'T12:00:00') : null, del = V.eDel === e.id, past = e.date && e.date < today;
       var full = d ? d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + (e.time ? ', ore ' + e.time : '') : '';
       if (V.eEdit === e.id) return '<div class="ev evform">' + evForm(e) + '</div>';
+      var ar = evArtistOf(e, arts);
       return '<div class="ev' + (past ? ' past' : '') + (e.going ? ' going' : '') + '">' +
-        '<div class="evd">' + (d ? '<b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '')) + '</span>' : '<span class="nd">data?</span>') + '</div>' +
+        '<div class="evl">' + (ar ? '<button type="button" class="evph" data-evartist="' + esc(ar.name) + '" aria-label="Apri la scheda di ' + esc(ar.name) + '"><img src="' + ar.photo + '" alt=""></button>' : '') +
+        '<div class="evd">' + (d ? '<b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '')) + '</span>' : '<span class="nd">data?</span>') + '</div></div>' +
         '<div class="evt"><b>' + esc(e.name) + '</b>' + (full ? '<span>' + esc(full) + '</span>' : '') +
           (e.place ? '<a class="evmap" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place) + '" target="_blank" rel="noopener">' + PIN + esc(e.place) + '</a>' : '') +
           (e.note ? '<span class="evnote">' + esc(e.note) + '</span>' : '') +
@@ -988,6 +1021,7 @@ document.addEventListener('click', function (ev) {
   if (V.eDel && !t.closest('.ex')) { V.eDel = ''; if (V.tab === 'prof') renderProf(); }
   if (t.closest('#eadd')) { V.eAdd = !V.eAdd; V.eEdit = ''; V.eMsg = null; renderProf(); if (V.eAdd) { var fe = $('en'); if (fe) fe.focus(); calFormState(); } return; }
   var esb = t.closest('.es'); if (esb) return shareEvent(esb.dataset.eid);
+  var evp = t.closest('.evph[data-evartist]'); if (evp) return openArtist(evp.dataset.evartist);
   var eeb = t.closest('.ee');
   if (eeb) { V.eEdit = eeb.dataset.eid; V.eAdd = false; V.eDel = ''; V.eMsg = null; renderProf(); var fm = $('eform'); if (fm) { fm.scrollIntoView({ block: 'start', behavior: 'smooth' }); calFormState(); } return; }
   if (t.closest('#ecancel')) { V.eEdit = ''; V.eMsg = null; renderProf(); return; }
